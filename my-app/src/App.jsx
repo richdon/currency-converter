@@ -19,33 +19,22 @@ function App() {
   const [amount, setAmount] = useState(1)
   const [fromCurrency, setFromCurrency] = useState('USD')
   const [toCurrency, setToCurrency] = useState('EUR')
-  const [converted, setConverted] = useState(
-    convert(exchangeRates[fromCurrency], exchangeRates[toCurrency], amount)
-  )
   
-  const handleConvert = (event) => {
-    const { id, value } = event.target;
-    let newTo = toCurrency;
-    let newFrom = fromCurrency;
-    let newAmnt = amount;
-    if (id === "original") { setFromCurrency(value); newFrom = value }
-    if (id === "target") { setToCurrency(value); newTo = value }
-    if (id === "amount") { setAmount(value); newAmnt = value }
-  
-    setConverted(convert(exchangeRates[newFrom], exchangeRates[newTo], newAmnt));
-  }
+  const converted = useMemo(()=>{
+    return convert(exchangeRates[fromCurrency], exchangeRates[toCurrency], amount);
+  }, [fromCurrency, toCurrency, amount])
 
   return (<>
     <div>
       <h1>Currency Converter</h1>
       <p>{fromCurrency} to {toCurrency} Conversion</p>
-      <input id="amount" type="number" value={amount} onChange={(e)=>handleConvert(e)}/>
+      <input id="amount" type="number" value={amount} onChange={(e)=>setAmount(e.target.value)}/>
       <p>Start Currency:</p>
-      <select id="original" defaultValue={toCurrency} onChange={(e)=>handleConvert(e)}>
+      <select id="original" defaultValue={toCurrency} onChange={(e)=>setFromCurrency(e.target.value)}>
         {Object.keys(exchangeRates).map((cur)=><option key={cur} value={cur}>{cur}</option>) }
       </select>
       <p>Target Currency:</p>
-      <select id="target" defaultValue={fromCurrency} onChange={(e)=>handleConvert(e)}>
+      <select id="target" defaultValue={fromCurrency} onChange={(e)=>setToCurrency(e.target.value)}>
         {Object.keys(exchangeRates).map((cur)=><option key={cur} value={cur}>{cur}</option>) }
       </select>
       <p>Converted Amount: {converted} {toCurrency}</p>
